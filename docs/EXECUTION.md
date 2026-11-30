@@ -59,6 +59,37 @@ O `.env` é ignorado pelo Git. Troque os valores de exemplo, principalmente `MYS
 | `CORS_ALLOWED_ORIGINS` | Origens permitidas pela API | `http://localhost:5173,http://127.0.0.1:5173` |
 | `JWT_SECRET` | Chave usada para assinar tokens | definida no `.env.example` |
 | `JWT_EXPIRATION_MS` | Validade do token em milissegundos | `86400000` |
+| `SMTP_HOST` | Endereço do relay SMTP da Brevo | `smtp-relay.brevo.com` |
+| `SMTP_PORT` | Porta SMTP | `587` (STARTTLS) |
+| `BREVO_SMTP_LOGIN` | Login SMTP exibido nas configurações SMTP da Brevo | obrigatório para enviar e-mails |
+| `BREVO_SMTP_KEY` | Chave SMTP gerada na Brevo (não é a API key nem a senha da conta) | obrigatório para enviar e-mails |
+| `SMTP_SENDER_EMAIL` | Endereço remetente autorizado no servidor SMTP | obrigatório para enviar e-mails |
+| `SMTP_SENDER_NAME` | Nome exibido como remetente | `Maternidade` |
+| `SMTP_STARTTLS_ENABLE` | Habilita STARTTLS, normalmente usado na porta 587 | `true` |
+| `SMTP_STARTTLS_REQUIRED` | Exige STARTTLS na conexão | `true` |
+| `SMTP_SSL_ENABLE` | Habilita TLS implícito, normalmente usado na porta 465 | `false` |
+| `FRONTEND_URL` | URL usada no link de confirmação | `http://localhost:5173` |
+| `EMAIL_VERIFICATION_HASH_SECRET` | Chave para armazenar códigos protegidos | definida no `.env.example` |
+
+Para enviar e-mails pelo relay da Brevo, configure `BREVO_SMTP_LOGIN` e `BREVO_SMTP_KEY` em **Settings > SMTP & API > SMTP** na Brevo, além do remetente autorizado. A API key da Brevo não autentica conexões SMTP; a SMTP key é uma credencial separada e não é a senha da sua conta. O padrão é `smtp-relay.brevo.com:587` com STARTTLS. Para usar a porta 465, configure `SMTP_SSL_ENABLE=true`, `SMTP_STARTTLS_ENABLE=false` e `SMTP_STARTTLS_REQUIRED=false`. Consulte a documentação da [Brevo para envio por SMTP](https://help.brevo.com/hc/en-us/articles/7924908994450-Send-transactional-emails-using-Brevo-SMTP) e [criação de SMTP keys](https://help.brevo.com/hc/en-us/articles/7959631848850-Create-and-manage-your-SMTP-keys). O código expira em 15 minutos; a solicitação de reenvio tem intervalo mínimo de 60 segundos.
+
+O script `database/maternidade.sql` inicializa somente volumes novos. Em um banco existente, aplique a alteração de coluna e crie a tabela de verificação antes de atualizar a API:
+
+```sql
+ALTER TABLE usuario
+    ADD COLUMN email_verificado BOOLEAN NOT NULL DEFAULT FALSE;
+
+CREATE TABLE email_verificacao (
+    id_verificacao BIGINT AUTO_INCREMENT PRIMARY KEY,
+    id_usuario INT NOT NULL UNIQUE,
+    codigo_hash CHAR(64) NOT NULL,
+    expira_em DATETIME NOT NULL,
+    tentativas INT NOT NULL DEFAULT 0,
+    criada_em DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_email_verificacao_usuario
+        FOREIGN KEY (id_usuario) REFERENCES usuario(id_usuario) ON DELETE CASCADE
+) ENGINE=InnoDB;
+```
 
 ## 🐳 3. Opção A — stack completa com Docker Compose
 
