@@ -16,7 +16,7 @@ public class EmailVerificacao {
     @JoinColumn(name = "id_usuario", nullable = false, unique = true)
     private Usuario usuario;
 
-    @Column(name = "codigo_hash", nullable = false, length = 64)
+    @Column(name = "codigo_hash", nullable = false, length = 64, columnDefinition = "CHAR(64)")
     private String codigoHash;
 
     @Column(name = "expira_em", nullable = false)

@@ -76,7 +76,7 @@ class EmailVerificacaoServiceTest {
         EmailVerificacao verificacao = new EmailVerificacao();
         verificacao.setUsuario(usuario);
         verificacao.setCodigoHash("0".repeat(64));
-        verificacao.setExpiraEm(java.time.LocalDateTime.now().plusMinutes(10));
+        verificacao.setExpiraEm(java.time.LocalDateTime.now(java.time.ZoneOffset.UTC).plusMinutes(10));
         when(verificacaoRepository.findByUsuarioEmail(usuario.getEmail()))
                 .thenReturn(Optional.of(verificacao));
 
